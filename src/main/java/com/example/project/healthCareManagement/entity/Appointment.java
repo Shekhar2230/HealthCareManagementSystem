@@ -25,21 +25,14 @@ public class Appointment {
     @Column(length=500)
     private String reason;
 
-//    @ManyToOne
-//    @ToString.Exclude
-//    @JoinColumn(name = "patient_id", nullable = false)
-//    private Patient patient;
         @ManyToOne
         @JoinColumn(name = "patient_id")
         @JsonBackReference
         private Patient patient;
 
-//    @ManyToOne(fetch = FetchType.LAZY)
-//    @ToString.Exclude
-//    @JoinColumn(nullable = false)
-//    private Doctor doctor;
         @ManyToOne
         @JoinColumn(name = "doctor_id")
         @JsonBackReference
         private Doctor doctor;
+
 }

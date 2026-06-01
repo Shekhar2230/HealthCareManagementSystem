@@ -5,6 +5,8 @@ import com.example.project.healthCareManagement.repository.PatientRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -14,6 +16,13 @@ public class PatientService {
     private final PatientRepository patientRepository;
 
     //private final EntityManager entityManager;
+
+    public Page<Patient> getAllPatients(int pageNumber, int pageSize){
+
+        return patientRepository.findAll(
+                PageRequest.of(pageNumber, pageSize)
+        );
+    }
 
     @Transactional
     public Patient getPatientById(Long id){

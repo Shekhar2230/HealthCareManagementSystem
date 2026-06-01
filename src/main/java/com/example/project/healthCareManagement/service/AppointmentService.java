@@ -1,5 +1,6 @@
 package com.example.project.healthCareManagement.service;
 
+import com.example.project.healthCareManagement.dto.CreateAppointmentRequestDto;
 import com.example.project.healthCareManagement.entity.Appointment;
 import com.example.project.healthCareManagement.entity.Doctor;
 import com.example.project.healthCareManagement.entity.Patient;
@@ -10,6 +11,8 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class AppointmentService {
@@ -19,29 +22,66 @@ public class AppointmentService {
     private final PatientRepository patientRepository;
 
     @Transactional
-    public Appointment createNewAppointment(Appointment appointment,Long doctorId,Long patientId){
-        Doctor doctor = doctorRepository.findById(doctorId).orElseThrow();
-        Patient patient = patientRepository.findById(patientId).orElseThrow();
+    public Appointment createNewAppointment(
+            CreateAppointmentRequestDto requestDto
+    ) {
 
-        if(appointment.getId() != null) throw new IllegalArgumentException("Appointment already exists");
+        Doctor doctor = doctorRepository
+                .findById(requestDto.getDoctorId())
+                .orElseThrow();
 
-        appointment.setPatient(patient);
+        Patient patient = patientRepository
+                .findById(requestDto.getPatientId())
+                .orElseThrow();
+
+        Appointment appointment = new Appointment();
+
         appointment.setDoctor(doctor);
+        appointment.setPatient(patient);
+        appointment.setAppointmentTime(
+                requestDto.getAppointmentTime()
+        );
+
+        // Only if Appointment entity has reason field
+        appointment.setReason(
+                requestDto.getReason()
+        );
 
         patient.getAppointments().add(appointment);
+        doctor.getAppointments().add(appointment);
 
         return appointmentRepository.save(appointment);
     }
 
     @Transactional
-    public Appointment reAssignAppointmentToAnotherDoctor(Long appointmentId,Long doctorId){
-        Appointment appointment = appointmentRepository.findById(appointmentId).orElseThrow();
-        Doctor doctor = doctorRepository.findById(doctorId).orElseThrow();
+    public Appointment reAssignAppointmentToAnotherDoctor(
+            Long appointmentId,
+            Long doctorId
+    ) {
+
+        Appointment appointment = appointmentRepository
+                .findById(appointmentId)
+                .orElseThrow();
+
+        Doctor doctor = doctorRepository
+                .findById(doctorId)
+                .orElseThrow();
 
         appointment.setDoctor(doctor);
 
         doctor.getAppointments().add(appointment);
 
         return appointment;
+    }
+
+    public List<Appointment> getAllAppointmentsOfDoctor(
+            Long doctorId
+    ) {
+
+        Doctor doctor = doctorRepository
+                .findById(doctorId)
+                .orElseThrow();
+
+        return doctor.getAppointments();
     }
 }

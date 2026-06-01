@@ -18,6 +18,7 @@ import java.util.Optional;
 public interface PatientRepository extends JpaRepository<Patient, Long> {
 
     Patient findByName(String name);
+
     List<Patient> findByBirthDateOrEmail(LocalDate birthDate, String email);
 
     List<Patient> findByBirthDateBetween(LocalDate startDate, LocalDate endDate);
